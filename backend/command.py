@@ -1,6 +1,7 @@
 import eel
 import pyttsx3
 import speech_recognition as sr
+from google import genai
 
 from backend.config import (SPEECH_LANGUAGE, SPEECH_PAUSE_THRESHOLD,
                             SPEECH_PHRASE_TIMEOUT, SPEECH_TIMEOUT, TTS_ENGINE,
@@ -129,9 +130,22 @@ def takeAllCommands(message=None):
                     else:
                         speak("Please specify a city name.")
                 else:
-                    from backend.feature import chatBot
-
-                    chatBot(query)
+                    try:
+                        from backend.config_manager import config
+                        from google import genai
+                        
+                        api_key = config.get("GEMINI_API_KEY")
+                        client = genai.Client(api_key=api_key)
+                        
+                        response = client.models.generate_content(
+                            model="gemini-2.5-flash", 
+                            contents=f"You are Jarvis. Answer briefly: {query}"
+                        )
+                        speak(response.text)
+                    except Exception as e:
+                        print(f"Gemini Error: {e}")
+                        from backend.feature import chatBot
+                        chatBot(query)
             else:
                 speak("No command was given.")
     except Exception as e:

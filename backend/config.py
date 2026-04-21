@@ -1,6 +1,6 @@
 """
 Configuration Module for Jarvis AI Assistant
-Created by: Varnit Kumar
+
 Description: Legacy configuration file - now uses config_manager for environment variables
 """
 

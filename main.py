@@ -4,13 +4,13 @@ import webbrowser
 
 import eel
 
-from backend.auth.recognize import AuthenticateFace
-from backend.command import take_command
+# from backend.auth.recognize import AuthenticateFace
+from backend.command import takecommand as take_command
 from backend.config import (FRONTEND_INDEX_FILE, FRONTEND_PATH, USER_NAME,
                             WEB_SERVER_BLOCK, WEB_SERVER_HOST, WEB_SERVER_MODE,
                             WEB_SERVER_PORT)
 from backend.feature import play_assistant_sound, speak
-from backend.feature.reminder import set_reminder
+# from backend.feature.reminder import set_reminder
 from backend.feedback import StatusIndicator, Timer
 
 # Events for coordination and clean shutdown
@@ -41,7 +41,20 @@ def command_handler(stop_event):
             # ----------------- COMMANDS -----------------
             if "remind me" in command:
                 with Timer(f"Setting reminder: {command}"):
-                    set_reminder(command)
+                    # set_reminder(command)
+                    pass # <--- Add this line here!
+
+            elif "open google" in command:
+                speak("Opening Google, Shreyash.")
+                webbrowser.open("https://www.google.com")
+
+            elif "open notepad" in command:
+                speak("Opening Notepad.")
+                os.system("notepad.exe")
+
+            elif "open youtube" in command:
+                speak("Opening YouTube.")
+                webbrowser.open("https://www.youtube.com")
 
             elif "goodbye" in command or "exit" in command:
                 StatusIndicator.info("Shutting down...")
@@ -68,12 +81,13 @@ def init():
     """
     eel.hideLoader()
     StatusIndicator.info(f"Welcome to Jarvis - Your AI Assistant by {USER_NAME}")
-    speak(f"Welcome to Jarvis - Your AI Assistant by {USER_NAME}")
+    speak(f"Welcome to Jarvis - Your AI Assistant by {USER_NAME}") 
     StatusIndicator.processing("Ready for Face Authentication")
     speak("Ready for Face Authentication")
 
     with Timer("Face authentication"):
-        flag = AuthenticateFace()
+        # flag = AuthenticateFace()
+        flag = 1
     
     if flag == 1:
         StatusIndicator.success("Face recognized successfully")
@@ -122,12 +136,13 @@ def start():
     # Start eel and ensure we perform cleanup on exit
     try:
         StatusIndicator.success("Jarvis is now running!")
+        eel.spawn(init)
         eel.start(
-            FRONTEND_INDEX_FILE,
-            mode=WEB_SERVER_MODE,
-            host=WEB_SERVER_HOST,
-            port=WEB_SERVER_PORT,
-            block=WEB_SERVER_BLOCK,
+            'index.html', # Make sure this matches FRONTEND_INDEX_FILE
+            mode='chrome', # Force chrome mode
+            host='localhost',
+            port=8000,
+            block=True
         )
     except KeyboardInterrupt:
         StatusIndicator.warning("Interrupted, shutting down...")
@@ -135,7 +150,10 @@ def start():
     finally:
         # Ask the command thread to stop and wait briefly for cleanup
         stop_event.set()
-        command_thread.join(timeout=5)
+        
+        if command_thread.is_alive():
+            command_thread.join(timeout=1)
+            
         StatusIndicator.info("Jarvis has shut down")
 
 

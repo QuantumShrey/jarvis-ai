@@ -1,6 +1,6 @@
 """
 Configuration Management Module for Jarvis AI Assistant
-Created by: Varnit Kumar
+Created by: Shreyash Singh
 Description: Handles loading and management of environment variables and configuration
 """
 
@@ -174,7 +174,7 @@ class Config:
     # Text-to-Speech Settings
     @property
     def tts_voice_id(self) -> int:
-        return self.get_int("TTS_VOICE_ID", 2)
+        return self.get_int("TTS_VOICE_ID", 0)
 
     @property
     def tts_rate(self) -> int:
